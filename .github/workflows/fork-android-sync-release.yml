@@ -1,0 +1,404 @@
+name: Sync Upstream & Build Play-Free Android APK
+
+on:
+  schedule:
+    # Check upstream every 4 hours to merge main and build any new android-v* release.
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional upstream Android release tag to build (e.g. android-v0.0.78). Leave empty for latest.'
+        required: false
+        type: string
+      force_rebuild:
+        description: 'Rebuild and overwrite assets even if this tag already has a release on this fork'
+        required: false
+        default: false
+        type: boolean
+      skip_sync:
+        description: 'Skip syncing upstream main into this fork'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-android-sync-release
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: stablyai/orca
+
+jobs:
+  sync-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    outputs:
+      should_build: ${{ steps.check_release.outputs.should_build }}
+      tag: ${{ steps.check_release.outputs.tag }}
+      version: ${{ steps.check_release.outputs.version }}
+      upstream_sha: ${{ steps.check_release.outputs.upstream_sha }}
+      upstream_url: ${{ steps.check_release.outputs.upstream_url }}
+
+    steps:
+      - name: Checkout fork automation scripts
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: .github/fork-android
+          fetch-depth: 1
+          token: ${{ github.token }}
+
+      - name: Merge upstream main into fork main (0 commits behind)
+        if: ${{ inputs.skip_sync != true }}
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_PAT || github.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/fork-android/sync-upstream.py \
+            --upstream "$UPSTREAM_REPO" \
+            --upstream-branch main \
+            --target "$GITHUB_REPOSITORY" \
+            --target-branch main
+
+      - name: Check for new upstream Android release
+        id: check_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          upstream = os.environ["UPSTREAM_REPO"]
+          fork_repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          requested_tag = os.environ.get("REQUESTED_TAG", "").strip()
+          force_rebuild = os.environ.get("FORCE_REBUILD", "").strip().lower() == "true"
+
+          def gh_get(path: str, *, allow_unauth_fallback: bool = False):
+              url = f"https://api.github.com/{path.lstrip('/')}"
+              base_headers = {
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "orca-fork-sync-action",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              }
+              for use_auth in ([True, False] if allow_unauth_fallback else [True]):
+                  headers = dict(base_headers)
+                  if use_auth and token:
+                      headers["Authorization"] = f"Bearer {token}"
+                  req = urllib.request.Request(url, headers=headers)
+                  try:
+                      with urllib.request.urlopen(req, timeout=30) as resp:
+                          return resp.status, json.loads(resp.read().decode("utf-8"))
+                  except urllib.error.HTTPError as exc:
+                      if exc.code == 404:
+                          return 404, None
+                      if exc.code in (401, 403) and use_auth and allow_unauth_fallback:
+                          continue
+                      raise
+              return 404, None
+
+          def parse_semver(tag: str):
+              m = re.fullmatch(r"android-v(\d+)\.(\d+)\.(\d+)", tag)
+              return tuple(int(g) for g in m.groups()) if m else None
+
+          def set_output(**kwargs):
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  for k, v in kwargs.items():
+                      f.write(f"{k}={v}\n")
+
+          if requested_tag:
+              if not requested_tag.startswith("android-v"):
+                  print(f"::error::release_tag must start with android-v, got: {requested_tag}")
+                  sys.exit(1)
+              candidates = [requested_tag]
+          else:
+              status, refs = gh_get(
+                  f"repos/{upstream}/git/matching-refs/tags/android-v",
+                  allow_unauth_fallback=True,
+              )
+              if status != 200 or not isinstance(refs, list):
+                  print("::error::Failed to list upstream android-v* tags")
+                  sys.exit(1)
+              tags = []
+              for item in refs:
+                  ref = item.get("ref", "")
+                  if ref.startswith("refs/tags/"):
+                      tag = ref[len("refs/tags/"):]
+                      ver = parse_semver(tag)
+                      if ver is not None:
+                          tags.append((ver, tag))
+              tags.sort(reverse=True)
+              candidates = [tag for _, tag in tags[:5]]
+
+          selected = None
+          for tag in candidates:
+              status, rel = gh_get(
+                  f"repos/{upstream}/releases/tags/{urllib.parse.quote(tag, safe='')}",
+                  allow_unauth_fallback=True,
+              )
+              if status != 200 or not rel or rel.get("draft"):
+                  continue
+              assets = rel.get("assets") or []
+              if any(str(a.get("name", "")).endswith(".apk") for a in assets):
+                  selected = (tag, rel)
+                  break
+
+          if not selected:
+              print("No published upstream android-v* release with an APK asset found.")
+              set_output(should_build="false")
+              sys.exit(0)
+
+          tag, upstream_rel = selected
+          version = tag[len("android-v"):]
+          upstream_url = upstream_rel.get("html_url", f"https://github.com/{upstream}/releases/tag/{tag}")
+
+          status, commit_obj = gh_get(
+              f"repos/{upstream}/commits/{urllib.parse.quote(tag, safe='')}",
+              allow_unauth_fallback=True,
+          )
+          if status != 200 or not commit_obj or not commit_obj.get("sha"):
+              print(f"::error::Could not resolve commit SHA for upstream tag {tag}")
+              sys.exit(1)
+          upstream_sha = commit_obj["sha"]
+
+          fork_status, fork_rel = gh_get(
+              f"repos/{fork_repo}/releases/tags/{urllib.parse.quote(tag, safe='')}"
+          )
+          fork_has_apk = (
+              fork_status == 200
+              and fork_rel
+              and not fork_rel.get("draft")
+              and any(str(a.get("name", "")).endswith(".apk") for a in (fork_rel.get("assets") or []))
+          )
+
+          if fork_has_apk and not force_rebuild:
+              print(f"Fork already has release {tag} with APK asset; nothing to build.")
+              set_output(
+                  should_build="false",
+                  tag=tag,
+                  version=version,
+                  upstream_sha=upstream_sha,
+                  upstream_url=upstream_url,
+              )
+              sys.exit(0)
+
+          print(f"Will build Play-free APK for {tag} (upstream commit {upstream_sha[:12]}).")
+          set_output(
+              should_build="true",
+              tag=tag,
+              version=version,
+              upstream_sha=upstream_sha,
+              upstream_url=upstream_url,
+          )
+          PY
+
+  build-and-release:
+    needs: sync-and-check
+    if: needs.sync-and-check.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check Android signing secrets
+        env:
+          ORCA_ANDROID_KEYSTORE_BASE64: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 }}
+          ORCA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ORCA_ANDROID_KEYSTORE_PASSWORD }}
+          ORCA_ANDROID_KEY_ALIAS: ${{ secrets.ORCA_ANDROID_KEY_ALIAS }}
+          ORCA_ANDROID_KEY_PASSWORD: ${{ secrets.ORCA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in ORCA_ANDROID_KEYSTORE_BASE64 ORCA_ANDROID_KEYSTORE_PASSWORD ORCA_ANDROID_KEY_ALIAS ORCA_ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Missing Android signing secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Checkout fork patch scripts
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: .github/fork-android
+          fetch-depth: 1
+
+      - name: Stage fork patch scripts outside workspace
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/fork-android"
+          cp -a .github/fork-android "$RUNNER_TEMP/fork-android"
+
+      - name: Checkout upstream release tag
+        env:
+          TAG: ${{ needs.sync-and-check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          git clone --depth 1 --branch "$TAG" --single-branch "https://github.com/${UPSTREAM_REPO}.git" .
+          git rev-parse HEAD
+
+      - name: Apply Play-free Android fork patch
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/fork-android/apply-patch.py" --root . --repo "$GITHUB_REPOSITORY"
+          echo "=== Patch summary ==="
+          git diff --stat
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: pnpm install --frozen-lockfile
+
+      - name: Read Android version info
+        id: meta
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          cfg = json.load(open("app.json", encoding="utf-8"))
+          version = cfg["expo"]["version"]
+          vcode = cfg["expo"]["android"]["versionCode"]
+          pkg = cfg["expo"]["android"]["package"]
+          print(f"Building {pkg} version {version} (versionCode {vcode})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write(f"version={version}\n")
+              f.write(f"version_code={vcode}\n")
+              f.write(f"package={pkg}\n")
+          PY
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Expo prebuild (Android)
+        working-directory: mobile
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Decode release keystore
+        env:
+          ORCA_ANDROID_KEYSTORE_BASE64: ${{ secrets.ORCA_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$ORCA_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/orca-release.keystore"
+
+      - name: Build standalone Play-free Release APK
+        working-directory: mobile
+        env:
+          ORCA_ANDROID_REQUIRE_RELEASE_SIGNING: 'true'
+          ORCA_ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/orca-release.keystore
+          ORCA_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ORCA_ANDROID_KEYSTORE_PASSWORD }}
+          ORCA_ANDROID_KEY_ALIAS: ${{ secrets.ORCA_ANDROID_KEY_ALIAS }}
+          ORCA_ANDROID_KEY_PASSWORD: ${{ secrets.ORCA_ANDROID_KEY_PASSWORD }}
+        run: cd android && ./gradlew assembleRelease --parallel --build-cache
+
+      - name: Remove release keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/orca-release.keystore"
+
+      - name: Verify APK signature, zero com.pairip, and compute SHA-256
+        id: verify
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/fork-android/verify-apk.py" \
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: orca-mobile-playfree-apk-${{ needs.sync-and-check.outputs.tag }}
+          path: |
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+            mobile/android/app/build/outputs/apk/release/app-release.apk.sha256
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on fork
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.sync-and-check.outputs.tag }}
+          UPSTREAM_SHA: ${{ needs.sync-and-check.outputs.upstream_sha }}
+          UPSTREAM_URL: ${{ needs.sync-and-check.outputs.upstream_url }}
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          APP_PACKAGE: ${{ steps.meta.outputs.package }}
+          APK_BYTES: ${{ steps.verify.outputs.bytes }}
+          APK_SHA256: ${{ steps.verify.outputs.sha256 }}
+          CERT_SHA256: ${{ steps.verify.outputs.cert_sha256 }}
+        run: |
+          set -euo pipefail
+          APK="mobile/android/app/build/outputs/apk/release/app-release.apk"
+          CHECKSUM="mobile/android/app/build/outputs/apk/release/app-release.apk.sha256"
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+
+          cat > "$NOTES_FILE" <<EOF
+          Standalone Play-free Android APK built directly from upstream [\`${TAG}\`](${UPSTREAM_URL}) (\`${UPSTREAM_SHA}\`).
+
+          ### Changes in this fork build
+          - Compiled directly via \`./gradlew assembleRelease\` with this fork's own release signing key (never uploaded to or re-signed by Google Play; verified 0 \`com.pairip\` classes).
+          - Disabled \`OrcaPlayStorePresence\` (\`isPlayStoreInstalled\` / \`isInstalledByPlayStore\` always \`false\`) and removed \`com.android.vending\` manifest query.
+          - Pointed in-app GitHub Release updater to \`${GITHUB_REPOSITORY}\` so future fork releases update seamlessly in-place.
+
+          > **First-time installation note:** Because this APK is signed with this fork's independent key (not Google Play's key), uninstall any previously installed official \`${APP_PACKAGE}\` before installing this build for the first time. Subsequent releases from this fork can be installed directly as in-place upgrades.
+
+          ### Build & Verification
+          - Package: \`${APP_PACKAGE}\`
+          - Version: \`${APP_VERSION}\` (versionCode \`${VERSION_CODE}\`)
+          - Size: \`${APK_BYTES}\` bytes
+          - APK SHA-256: \`${APK_SHA256}\`
+          - Signing certificate SHA-256: \`${CERT_SHA256}\`
+
+          Verify integrity with \`sha256sum -c app-release.apk.sha256\` (or \`shasum -a 256 -c app-release.apk.sha256\` on macOS).
+          EOF
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber \
+              "$APK" \
+              "$CHECKSUM"
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Orca Mobile Android ${TAG} (Play-free)" \
+              --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target main \
+              --title "Orca Mobile Android ${TAG} (Play-free)" \
+              --notes-file "$NOTES_FILE" \
+              "$APK" \
+              "$CHECKSUM"
+          fi
