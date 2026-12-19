@@ -480,7 +480,9 @@
     "import": {
       "unavailableInWeb": "L’importation des données de navigation est indisponible dans le client web.",
       "menuItem": "Importer les données de navigation…",
-      "fileImported": "Cookies importés depuis le fichier : {{count}}.",
+      "fileImported_one": "{{count}} cookie importé depuis le fichier.",
+      "fileImported_many": "{{count}} cookies importés depuis le fichier.",
+      "fileImported_other": "{{count}} cookies importés depuis le fichier.",
       "category": {
         "passwords": "Mots de passe enregistrés",
         "cookies": "Cookies",
@@ -1933,7 +1935,10 @@
         "ownNone": "Aucune skill propre pour l’instant.",
         "ownShort": "Skills propres",
         "showMore": "Afficher {{count}} de plus",
-        "notLoaded": "Aucun agent ne la charge"
+        "notLoaded": "Aucun agent ne la charge",
+        "searchList": "Rechercher des skills",
+        "noSkillsMatch": "Aucune skill correspondante",
+        "showLess": "Afficher moins"
       },
       "memoryAlreadySaved": "Ce fait est déjà en mémoire.",
       "memoryNoFact": "Ajoutez d’abord quelques mots.",
@@ -2656,7 +2661,6 @@
         "hide": "Masquer",
         "details": "Détails",
         "copyDetails": "Copier les détails",
-        "copied": "Copié",
         "copyFailed": "Impossible de copier les détails.",
         "downloadingPercent": "Téléchargement {{percent}}"
       },
@@ -5850,7 +5854,6 @@
             "9c2da6353b": "Copier la commande de connexion",
             "b436c586d1": "Copier la commande",
             "8a7f6bf5dc": "Échec de la copie",
-            "224c9d0ae8": "Copié dans le presse-papiers",
             "891a7d4616": "Retirer pour ce shell",
             "fd17b3019f": "Retirer (PowerShell, persistant)",
             "ae43542893": "Trouver où elle est définie",
@@ -8158,7 +8161,6 @@
           "publishCancelled": "Téléversement annulé. La copie préparée reste disponible pour une nouvelle tentative.",
           "publishFailed": "Impossible de publier ce skill. La copie préparée reste disponible pour une nouvelle tentative.",
           "nameTaken": "Le nom de skill « {{name}} » est déjà utilisé. Renommez votre skill pour le partager.",
-          "copied": "Lien de partage copié",
           "preparing": "Préparation de l'aperçu…",
           "ready": "Lien du skill prêt",
           "title": "Partager le skill",
@@ -9989,7 +9991,6 @@
           "developerToolsBody": "Git a besoin des outils de développement d'Apple. Exécutez ceci dans le terminal, puis revenez à Orca. Il vérifiera à nouveau automatiquement.",
           "affectedOne": "Analyse des worktrees en pause pour {{value0}}",
           "copyCommand": "Copier la commande",
-          "copied": "Commande copiée",
           "retry": "Réessayer maintenant",
           "restored": "Git fonctionne à nouveau. Worktrees actualisés.",
           "affectedProjects_one": "Analyse des worktrees en pause pour {{count}} projet",
@@ -10360,11 +10361,9 @@
           "62ab430f94": "Collez l'en-tête Cookie complet depuis DevTools → Réseau → toute requête opencode.ai, y compris __Host-console_session (par ex.",
           "37b4b4a3f7": "auth=…; __Host-console_session=…",
           "0335bd31d5": "Collez l'en-tête complet du cookie opencode.ai, y compris __Host-console_session, pour la récupération de la limite de débit.",
-          "codexLoginLinkPending": "Codex a ouvert ce lien de connexion dans votre navigateur. Copiez-le pour terminer la connexion ailleurs : une fenêtre privée ou un autre profil.",
-          "codexLoginLinkCopied": "Copié",
+          "codexLoginLinkPending": "Ouvrez ce lien dans le navigateur ou le profil à utiliser pour vous connecter à Codex.",
           "codexLoginLinkCopy": "Copier le lien",
           "codexLoginLinkOpen": "Ouvrir",
-          "codexLoginLinkCopyFailed": "Impossible de copier le lien.",
           "7c5d8a4e1b": "La clé API MiniMax n'a pas été enregistrée.",
           "4d2c7b9e83": "Clé API MiniMax enregistrée.",
           "f8a4b9d210": "Point de terminaison MiniMax",
@@ -10426,9 +10425,7 @@
           "hostUnavailable": "Orca ne peut pas encore installer de skills sur la machine de cet espace de travail.",
           "replaceWithOrcaCopy": "Remplacer par celle d’Orca",
           "copyCommandAria": "Copier la commande",
-          "ed197f59a2": "Copier la commande",
           "failedToCopyCommand": "Échec de la copie de la commande.",
-          "copiedCommand": "Commande copiée.",
           "5f818f12ab": "Préparation...",
           "setupFailed": "Échec de la configuration",
           "runCommandDescription": "Appuyez sur Entrée pour lancer la commande.",
@@ -10596,14 +10593,12 @@
           "ce4d6f80d8": "Activer Agent Browser Use"
         },
         "BrowserUseExamples": {
-          "1199258ace": "Copier",
           "1188e56af4": "Copier l'exemple de prompt",
           "b84807f228": "\"",
           "59722f31b4": "\"",
           "c5325e91f6": "Collez l'un de ces exemples dans Claude Code, Codex ou un autre agent, dans un projet où la skill est installée.",
           "2a180694f7": "Essayez — exemples de prompts",
-          "5ec620ccc4": "Échec de la copie.",
-          "a602d43069": "{{value0}} copié."
+          "5ec620ccc4": "Échec de la copie."
         },
         "BrowserUsePane": {
           "67d9a53f47": "Gérer les profils",
@@ -11136,14 +11131,12 @@
           "10243e70ff": "Contrôle de l'émulateur mobile par les agents"
         },
         "MobileEmulatorExamples": {
-          "edf13dd03b": "Copier",
           "c12b253997": "Copier l'exemple de prompt",
           "d151e25078": "\"",
           "b525ff2b12": "\"",
           "4daa95f25a": "Collez l'un de ces prompts dans Claude Code, Codex ou un autre agent, dans un projet où le skill CLI Orca est installé.",
           "0820b3f84f": "Essayez — exemples de prompts",
-          "1f608e7d60": "Échec de la copie du prompt.",
-          "2b077b5544": "Prompt copié."
+          "1f608e7d60": "Échec de la copie du prompt."
         },
         "MobileEmulatorSettingsPane": {
           "19d39113b6": "Laisser les agents de codage contrôler l'émulateur mobile actif avec des commandes CLI Orca.",
@@ -11670,8 +11663,6 @@
           "ff80904fc4": "Créez un droit d'accès révocable pour les clients navigateur ou bureau.",
           "f8500e134a": "Partager ce serveur Orca",
           "d6c081adf4": "Échec de la copie de l'URL.",
-          "df0aa45a86": "URL d'appairage copiée.",
-          "13704d635e": "URL du client web copiée.",
           "e8d83f2b0f": "Échec de la révocation de l'accès partagé.",
           "9f8e037c4a": "Accès partagé révoqué.",
           "d797f516b1": "L'accès partagé était déjà révoqué.",
@@ -14660,8 +14651,7 @@
                   "notInstalled": "Non installé",
                   "recheck": "Revérifier",
                   "copyFailed": "Échec de la copie de la commande.",
-                  "copyCommand": "Copier la commande",
-                  "copiedCommand": "Commande copiée."
+                  "copyCommand": "Copier la commande"
                 }
               },
               "search": {
@@ -15373,7 +15363,6 @@
           "searchDescription": "Partagez vos skills avec un lien non répertorié. Toute personne qui l'a peut les installer.",
           "linksReconnect": "Reconnectez-vous pour gérer les liens partagés.",
           "linksUnavailable": "Les liens partagés sont indisponibles pour le moment.",
-          "linkCopied": "Lien de partage copié",
           "linkRevoked": "Lien révoqué",
           "revokeFailed": "Orca n'a pas pu révoquer ce lien.",
           "activeLinks": "Liens partagés actifs",
@@ -15989,7 +15978,6 @@
           "route": "Itinéraire",
           "protocol": "Protocole",
           "capabilities": "Fonctionnalités",
-          "copied": "Erreur copiée",
           "copyFailed": "Impossible de copier l’erreur.",
           "copyError": "Copier l’erreur",
           "updateMenu": "Mettre à jour…",
@@ -16822,6 +16810,7 @@
           },
           "FileExplorerToolbar": {
             "d238264654": "Afficher les fichiers ignorés par Git",
+            "compactFolders": "Affichage compact des dossiers",
             "78f133232c": "Afficher les dotfiles",
             "31b4c3195d": "Plus d'actions de l'explorateur",
             "d95e30fe28": "Actualiser l'explorateur",
@@ -19402,9 +19391,7 @@
             "1953e90447": "Appuyez sur Entrée pour installer la skill d'orchestration Orca CLI destinée à vos agents.",
             "84e9576dac": "Configuration du skill",
             "43b60ec5c3": "Terminal d'installation de l'Orca CLI et de la skill d'orchestration",
-            "5c3aee22c0": "Copier la commande",
-            "5eca672aac": "Copier la commande d'installation de la skill",
-            "b8ad063571": "Commande d'installation de la skill copiée."
+            "5eca672aac": "Copier la commande d'installation de la skill"
           },
           "feature": {
             "tip": {
@@ -19749,7 +19736,6 @@
           "outputTruncated": "Sortie tronquée : Orca a conservé le début de la sortie de cette cellule et supprimé le reste. Pour tout garder, écrivez-la plutôt dans un fichier.",
           "localOnly": "Les cellules du notebook ne peuvent s'exécuter que pour des fichiers sur cet ordinateur.",
           "pythonOnly": "Seuls les notebooks Python peuvent s'exécuter dans Orca.",
-          "commandCopied": "Commande copiée.",
           "createVenv": "Créer .venv",
           "createVenvItem": "Créer un environnement virtuel…",
           "createVenvTitle": "Créer un environnement virtuel ?",
@@ -20902,9 +20888,12 @@
             "3ccd29d771": "Profil {{value0}} activé",
             "569bce8eb1": "Créer",
             "bf648471c5": "Création…",
-            "53bbe3dab4": "{{value0}} cookies importés depuis un fichier.",
-            "c5f0e4d3b2a1": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
-            "d6a1f5e4c3b2": "{{value0}} cookies importés depuis {{value1}}."
+            "c5f0e4d3b2a1_one": "{{value0}} cookie importé depuis {{value1}} ({{value2}}).",
+            "c5f0e4d3b2a1_many": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
+            "c5f0e4d3b2a1_other": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2_one": "{{value0}} cookie importé depuis {{value1}}.",
+            "d6a1f5e4c3b2_many": "{{value0}} cookies importés depuis {{value1}}.",
+            "d6a1f5e4c3b2_other": "{{value0}} cookies importés depuis {{value1}}."
           },
           "GrabConfirmationSheet": {
             "314a0aaa5b": "Joindre à l'IA",
@@ -22426,7 +22415,6 @@
       "OrcaSignInProgress": {
         "waiting": "En attente de la connexion dans votre navigateur",
         "copyLink": "Copier le lien de connexion",
-        "copied": "Lien de connexion copié",
         "copyFailed": "Impossible de copier le lien.",
         "signingIn": "Connexion…",
         "cancel": "Annuler"
@@ -23325,7 +23313,8 @@
         "sendTemporarilyBlocked": "Envoi impossible pour le moment — attendez la fin de l’action en cours",
         "uploadNotSent": "Non envoyé : impossible de joindre {{host}}.",
         "uploadHostUnreachable": "Impossible de joindre {{host}}.",
-        "uploadIncomplete": "Le téléversement de {{name}} n’a pas abouti. {{reason}}"
+        "uploadIncomplete": "Le téléversement de {{name}} n’a pas abouti. {{reason}}",
+        "searchBotChats": "Rechercher un chat"
       },
       "tool": {
         "result": "Résultat",
@@ -25219,6 +25208,11 @@
         "closeFailed": "Impossible d’ajouter l’image.",
         "closeTooLarge": "Trop grande pour des notes.",
         "goneNotAdded": "Les notes sur {{name}} n’ont pas été ajoutées.",
+        "backToChat": "Retour au chat",
+        "saveAndReturn": "Enregistrer et revenir au chat",
+        "unsavedChanges": "Modifications non enregistrées",
+        "draftOnly": "Les notes sont ajoutées au brouillon. Rien n’est envoyé.",
+        "savedToDraft": "Notes vidéo enregistrées dans le brouillon",
         "closeAdds": "Ajoutées à votre message à la fermeture",
         "closeAndAdd": "Fermer et ajouter les notes au message",
         "openInEditor": "Ouvrir dans l’éditeur",
@@ -28518,7 +28512,6 @@
       "chatCopySignInLink": "Copier le lien de connexion",
       "chatFinishInBrowser": "Terminez dans votre navigateur, puis collez le code.",
       "chatOtherWindow": "Une connexion est en cours dans une autre fenêtre.",
-      "chatPageDidntOpen": "La page ne s'est pas ouverte ?",
       "chatPasteCode": "Collez le code",
       "chatPasteCodeLabel": "Le code que Google affiche après la connexion, ou l'adresse de cette page",
       "launchesUse": "Les nouveaux lancements d'agy utilisent ce compte",
@@ -28679,13 +28672,11 @@
       "signInAgain": "Se reconnecter"
     },
     "hostSignIn": {
-      "copied": "Copié",
       "continue": "Continuer",
       "copyLink": "Copier le lien",
       "open": "Ouvrir",
       "copyCode": "Copier le code",
       "cancel": "Annuler",
-      "copyFailed": "Impossible de copier",
       "pasteCodeHelp": "Une fois connecté, la page affiche un code. Collez-le ici.",
       "starting": "Démarrage de la connexion sur {{host}}…",
       "waiting": "Ouvrez cette page sur cet appareil et connectez-vous. Le compte est enregistré sur {{host}}.",
@@ -28761,7 +28752,6 @@
       "oldAgy": "Mettez à jour agy pour lire l'utilisation de ce compte",
       "notReadInactive": "Se met à jour lorsque ce compte est actif"
     },
-    "remoteScopeAccountsAddHere": "Les comptes sont enregistrés sur {{value0}}. Terminez la connexion avec le navigateur de cet appareil.",
     "directory": {
       "active": "Actif",
       "addProvider": "Ajouter un compte {{provider}}",
@@ -28793,7 +28783,10 @@
       "signInClaude": "Se connecter avec Claude",
       "signInCodex": "Se connecter avec Codex",
       "switch": "Basculer",
-      "usageOnly": "Utilisation uniquement"
+      "usageOnly": "Utilisation uniquement",
+      "openBrowser": "Ouvrir le navigateur",
+      "approveAccess": "Orca ajoute le compte une fois l’accès autorisé.",
+      "googleCode": "Saisissez le code fourni par Google"
     }
   },
   "osDocumentOpen": {
@@ -29020,7 +29013,6 @@
       "agentOwnership": "Preuve de propriété de l’agent",
       "observationTime": "Heure d’observation",
       "pid": "PID",
-      "idCopied": "ID de session Orca copié",
       "copyFailed": "Impossible de copier l’ID de session Orca",
       "goToTerminal": "Accéder au terminal",
       "copyId": "Copier l’ID de session Orca",
@@ -29309,6 +29301,9 @@
     }
   },
   "mediaPreview": {
+    "frameLimit": "8 images maximum. Supprimez les notes d’une image pour en annoter une autre.",
+    "notesCount": "Modifier les notes ({{count}})",
+    "saveAndSend": "Enregistrer et envoyer les notes",
     "unavailable": "Impossible de lire ce fichier multimédia. Le fichier peut être indisponible ou utiliser un codec non pris en charge."
   },
   "projectBoard": {
@@ -30866,11 +30861,14 @@
       "move": "Déplacer vers l’hôte {{distro}}…",
       "remove": "Retirer d’Orca…",
       "refusal": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Orca.",
-      "folderTurnOnWhy": "Orca n’ouvre plus les dossiers WSL depuis Windows. Activez les hôtes WSL, puis déplacez ces espaces de travail de dossier vers l’hôte {{distro}} pour continuer à les utiliser, ou retirez-les d’Orca. Vos fichiers restent où ils sont.",
-      "turnOnWhy": "Orca n’ouvre plus les projets WSL depuis Windows. Activez les hôtes WSL, puis déplacez ce projet vers l’hôte {{distro}} pour continuer à l’utiliser, ou retirez-le d’Orca. Vos fichiers restent où ils sont.",
+      "folderRestartWhy": "Les hôtes WSL sont désactivés. Redémarrez Orca pour rouvrir ces espaces de travail de dossier depuis Windows, ou retirez-les d’Orca. Vos fichiers restent où ils sont.",
+      "restartWhy": "Les hôtes WSL sont désactivés. Redémarrez Orca pour rouvrir ce projet depuis Windows, ou retirez-le d’Orca. Vos fichiers restent où ils sont.",
       "folderWsl1": "{{distro}} utilise WSL 1, qui ne peut pas exécuter d’hôte Orca. Convertissez-la avec {{command}}, puis déplacez ces espaces de travail de dossier vers son hôte, ou retirez-les d’Orca.",
       "folderPausedWhy": "Orca n’ouvre plus les dossiers WSL depuis Windows, et les déplacements vers les hôtes WSL sont en pause pour le moment. Vous pouvez retirer ces espaces de travail de dossier d’Orca. Vos fichiers restent où ils sont.",
-      "pausedWhy": "Orca n’ouvre plus les projets WSL depuis Windows, et les déplacements vers les hôtes WSL sont en pause pour le moment. Vous pouvez retirer ce projet d’Orca. Vos fichiers restent où ils sont."
+      "pausedWhy": "Orca n’ouvre plus les projets WSL depuis Windows, et les déplacements vers les hôtes WSL sont en pause pour le moment. Vous pouvez retirer ce projet d’Orca. Vos fichiers restent où ils sont.",
+      "wayBack": "Pour ouvrir les projets WSL depuis Windows pour l’instant, désactivez les hôtes WSL dans les Paramètres, puis redémarrez Orca.",
+      "restart": "Redémarrer Orca",
+      "openSettings": "Ouvrir les paramètres des hôtes WSL"
     },
     "undo": {
       "spawnFenced": "Ce projet est en cours de transfert vers cet ordinateur ; ses terminaux démarrent ici."
@@ -32366,7 +32364,11 @@
       "agentAsked": "{{bot}} a demandé {{agent}}.",
       "agentAskedUnavailable": "{{bot}} a demandé {{agent}}, que cet ordinateur ne peut pas exécuter.",
       "offerUnavailable": "Impossible d’accepter l’offre sur {{host}}. Vérifiez son nom, son agent et son compte sur cet hôte.",
-      "staysBehind": "Rester sur l’hôte proposant"
+      "staysBehind": "Rester sur l’hôte proposant",
+      "noProjectsOnHost": "Aucun projet sur cet hôte",
+      "addOrStandalone": "Ajoutez un projet ou laissez ce bot autonome.",
+      "templateBack": "Retour",
+      "useName": "Utiliser {{name}}"
     },
     "googleSetup": {
       "otherAccount": "Changer de compte",
@@ -32807,7 +32809,6 @@
         "chat": "Chat",
         "description": "description",
         "doneMeans": "Critère de fin",
-        "doneMeansLower": "critère de fin",
         "title": "titre",
         "assignee": "Responsable"
       },
@@ -32947,11 +32948,11 @@
         "waiting": "En attente"
       },
       "wait": {
-        "titleOne": "Qu’attend {{title}} ?",
         "titleMany": "Qu’attendent ces {{count}} éléments ?",
         "placeholder": "Motif de l’attente",
         "keep": "Annuler",
-        "confirm": "Marquer comme en attente"
+        "confirm": "Marquer comme en attente",
+        "title": "Qu’attend cet élément ?"
       },
       "assignee": {
         "you": "Vous",
@@ -33582,7 +33583,10 @@
       "notSignedInOnHost": "{{agent}} n’est pas connecté sur {{host}}.",
       "notSignedInOnBotComputer": "{{agent}} n’est pas connecté sur l’ordinateur qui exécute ce bot.",
       "notSignedInOnWindows": "{{agent}} n’est pas connecté sous Windows. Connecté dans WSL ? Créez plutôt le bot sur votre hôte WSL.",
-      "notSignedInHere": "{{agent}} n’est pas connecté sur cet ordinateur."
+      "notSignedInHere": "{{agent}} n’est pas connecté sur cet ordinateur.",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie",
+      "copyDetails": "Copier les détails"
     },
     "lookSteps": {
       "slackThread": "un fil Slack",
@@ -33783,7 +33787,6 @@
       "all": "Tous",
       "previewFile": "Aperçu de {{name}}",
       "memoryLimit": "Jusqu’à {{count}} fichiers",
-      "linkCopied": "Lien copié",
       "stopped": "Partage de {{name}} arrêté",
       "webhookNotShared": "Webhook · non partagé",
       "commandNotShared": "Commande · non partagée",
@@ -33927,7 +33930,6 @@
       "createBotToConnect": "Créez un bot sur {{host}} pour connecter ceci.",
       "botWorkspaceUnavailable": "L’espace de travail de cet agent n’est pas disponible ici pour le moment, la page ne peut donc pas s’y ouvrir.",
       "signIn": {
-        "copied": "Lien copié.",
         "copyLink": "Copier le lien",
         "cancel": "Annuler",
         "again": "Reconnecter {{host}} à Orca",
@@ -33981,11 +33983,8 @@
     },
     "settingsView": {
       "project": "Projet",
-      "boundProject": "Projet associé",
-      "boundProjectDetail": "Facultatif. Laissez vide pour conserver ce bot en tant que bot de dossier autonome.",
       "standaloneBot": "Aucun (autonome)",
       "secretGrantDetail": "Autoriser ce bot à utiliser ce secret du projet lors des exécutions approuvées par le propriétaire du bot.",
-      "pathCopied": "Chemin copié",
       "computerOnHostFoot": "Ses connecteurs, outils et fichiers se trouvent sur {{host}}. Les paramètres de tous les bots de {{host}} se trouvent dans Paramètres › Bots.",
       "computerFoot": "Ses connecteurs, outils et fichiers se trouvent sur cet ordinateur.",
       "pairedServer": "Serveur appairé · exécute les chats, outils et automatisations de ce bot",
@@ -34015,12 +34014,10 @@
       "accountChecking": "Vérification…",
       "noHome": "Impossible d’ouvrir ici l’âme et la mémoire de {{name}}. Elles restent dans son dossier à l’emplacement {{path}}.",
       "unreadOffline": "{{file}} s’ouvrira dès que {{host}} sera de retour.",
-      "items": "Éléments",
       "itemsStale": {
         "days": "{{days}} jours",
         "never": "Jamais",
-        "title": "Marquer les éléments comme inactifs après",
-        "shortTitle": "Inactifs après"
+        "title": "Marquer les éléments comme inactifs après"
       },
       "memoryFiles_one": "{{count}} fichier",
       "memoryFiles_other": "{{count}} fichiers",
@@ -34410,7 +34407,6 @@
         "signedOut": "{{agent}} n’est pas connecté. Connectez-vous, puis réessayez.",
         "signIn": "Se connecter",
         "signInAgent": "Se connecter à {{agent}}",
-        "signInToGenerate": "Connectez-vous pour générer…",
         "usageLimit": "{{agent}} a atteint sa limite d’utilisation. Réessayez plus tard.",
         "noImage": "{{agent}} n’a pas créé d’image. Essayez de reformuler votre description.",
         "timedOut": "{{agent}} a mis trop de temps. Réessayez.",
@@ -34418,7 +34414,8 @@
         "failed": "{{agent}} n’a pas pu créer d’image. Réessayez.",
         "face": "Générer une image",
         "agent": "Générer avec {{agent}}",
-        "setupAgents": "Configurez Codex, Grok ou Antigravity pour générer des images."
+        "setupAgents": "Configurez Codex, Grok ou Antigravity pour générer des images.",
+        "signInForPicture": "Connectez-vous pour générer une image"
       }
     },
     "linear": {
@@ -34429,7 +34426,6 @@
         "finishSetup": "Terminer la configuration"
       },
       "setup": {
-        "copied": "Lien copié.",
         "copyForAdmin": "Copier le lien pour l’administrateur",
         "close": "Fermer",
         "checking": "Vérification de Linear…",
@@ -35482,7 +35478,9 @@
       "deleteConfirm_one": "Supprimer {{count}} bot",
       "deleteConfirm_many": "Supprimer {{count}} bots",
       "deleteConfirm_other": "Supprimer {{count}} bots",
-      "andMore": "{{names}} et {{count}} de plus"
+      "andMore": "{{names}} et {{count}} de plus",
+      "muteCount": "Couper les notifications ({{count}})",
+      "unmuteCount": "Réactiver les notifications ({{count}})"
     },
     "sideChats": "Chats annexes",
     "imessage": {
