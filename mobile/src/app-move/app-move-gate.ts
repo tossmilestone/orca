@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
 import { isRetiredGithubAndroidApp } from '../app-update/app-update-runtime'
 import { loadKeptRetiredAppAt, saveKeptRetiredAppAt } from '../storage/app-update-preferences'
-import { createListenerSet } from '../../../src/shared/collections/listener-set'
+import { createListenerSet } from '#shared/collections/listener-set'
 
 export type AppMoveScreen = 'play' | 'download'
 
